@@ -8,8 +8,8 @@ const byId=id=>ATLAS.find(x=>x.id===id),detail=$('#detail'),zoom=$('#zoom'),intr
 let favorites=new Set()
 try{favorites=new Set(JSON.parse(localStorage.getItem('frame-atlas:saved')||'[]').filter(byId))}catch{}
 let category='',onlyFav=false,selected=null,frame=0,mode=0,timer,cover=0,visited=false
-const highlights=['216','218','219','215','217','201','204','108','209','214','103']
-const preferred=['215','219','218','217','216','214','102','204','201','108','211','106','213','205','101','212','104','209','110','202','105','113','207','107','208','111','203','109','206','112','210','103'].map(byId).filter(Boolean)
+const highlights=['445','407','417','451','434','416','309','306','302','317','316','216','218','219','201','204']
+const preferred=['445','407','417','451','434','416','309','306','316','317','302','307','301','315','305','311','304','308','303','318','313','314','310','312','215','219','218','217','216','214','102','204','201','108','211','106','213','205','101','212','104','209','110','202','105','113','207','107','208','111','203','109','206','112','210','103'].map(byId).filter(Boolean)
 const sorted=[...new Set([...preferred,...ATLAS])]
 const num=i=>String(i).padStart(2,'0')
 function notify(s){let t=$('#toast');clearTimeout(timer);(document.querySelector('dialog[open]')||document.body).appendChild(t);t.textContent=s;t.hidden=false;timer=setTimeout(()=>t.hidden=true,2000)}
@@ -33,7 +33,9 @@ function toggle(id){
  render()
  if(detail.open){const b=detail.querySelector('[data-fav]');b.outerHTML=heart(byId(id),true);detail.querySelector('[data-fav]').focus({preventScroll:true})}
 }
-const categories=['','本次新增',...new Set(ATLAS.map(x=>x.category))]
+const categoryOrder=['东方传统画','民间工艺','绘画插画','二维动画','风格化 3D','手工定格','奇幻影像','混合媒介','图形与平面','科幻与未来']
+const cats=[...new Set(ATLAS.map(x=>x.category))].sort((a,b)=>{const i=categoryOrder.indexOf(a),j=categoryOrder.indexOf(b);return (i<0?99:i)-(j<0?99:j)})
+const categories=['','本次新增',...cats]
 $('#cats').innerHTML=categories.map(c=>'<button data-cat="'+esc(c)+'">'+(c||'全部')+'</button>').join('')
 function results(){
  let terms=query.value.trim().toLowerCase().split(/\s+/)
