@@ -8,8 +8,8 @@ const byId=id=>ATLAS.find(x=>x.id===id),detail=$('#detail'),zoom=$('#zoom'),intr
 let favorites=new Set()
 try{favorites=new Set(JSON.parse(localStorage.getItem('frame-atlas:saved')||'[]').filter(byId))}catch{}
 let category='',onlyFav=false,selected=null,frame=0,mode=0,timer,cover=0,visited=false
-const highlights=['216','218','219','215','217','201','204','108','209','214','103']
-const preferred=['215','219','218','217','216','214','102','204','201','108','211','106','213','205','101','212','104','209','110','202','105','113','207','107','208','111','203','109','206','112','210','103'].map(byId).filter(Boolean)
+const highlights=["301","302","303","304","305","306","307","308","309","310"]
+const preferred=[...highlights,'215','219','218','217','216','214','102','204','201','108','211','106','213','205','101','212','104','209','110','202','105','113','207','107','208','111','203','109','206','112','210','103'].map(byId).filter(Boolean)
 const sorted=[...new Set([...preferred,...ATLAS])]
 const num=i=>String(i).padStart(2,'0')
 function notify(s){let t=$('#toast');clearTimeout(timer);(document.querySelector('dialog[open]')||document.body).appendChild(t);t.textContent=s;t.hidden=false;timer=setTimeout(()=>t.hidden=true,2000)}
@@ -22,7 +22,7 @@ async function copy(value,msg='已复制提示词'){
 function setCover(i){
  cover=(i+highlights.length)%highlights.length
  const a=byId(highlights[cover]),pic=$('#featured')
- pic.src=a.images[0].src;pic.alt=a.name;$('#caption').innerHTML=esc(a.name)+icon('arrow');$('#pos').textContent=num(cover+1)+' / '+num(highlights.length)
+ pic.src=a.images[0].src;pic.alt=a.description||a.name;$('#caption').innerHTML=esc(a.work?a.work+' · '+a.name:a.name)+icon('arrow');$('#pos').textContent=num(cover+1)+' / '+num(highlights.length)
 }
 $('#prev').onclick=()=>setCover(cover-1);$('#next').onclick=()=>setCover(cover+1)
 $('#cover').onclick=$('#caption').onclick=()=>openArt(highlights[cover])
@@ -39,17 +39,17 @@ function results(){
  let terms=query.value.trim().toLowerCase().split(/\s+/)
  return (vol.value?ATLAS:sorted).filter(a=>{
  if(onlyFav&&!favorites.has(a.id)||category&&(category==='本次新增'?!a.recent:a.category!==category)||vol.value&&a.id[0]!==vol.value)return false
- let hay=[a.name,a.category,a.en,...a.keys,a.caption,a.note,a.style,...a.scenes,...a.colors].join(' ').toLowerCase()
+ let hay=[a.name,a.work,a.shot,a.category,a.en,a.video,...a.keys,a.caption,a.note,a.style,...a.scenes,...a.colors].join(' ').toLowerCase()
  return terms.every(t=>hay.includes(t))
  })
 }
 function render(){
  let list=results()
  $('#favNum').textContent=favorites.size;$('#saved').setAttribute('aria-pressed',onlyFav);$('#home').setAttribute('aria-pressed',!onlyFav)
- $('#shelf').textContent=onlyFav?'我的收藏':query.value.trim()?'搜索结果':category||'全部画风'
+ $('#shelf').textContent=onlyFav?'我的收藏':query.value.trim()?'搜索结果':category||(vol.value==='3'?'第三辑 · 国漫十景':'全部画风')
  $('#count').textContent=list.length
  all('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===category))
- $('#grid').innerHTML=list.map(a=>'<article class="card"><a href="#style-'+a.id+'" data-id="'+a.id+'"><div class="art"><img loading="lazy" width="'+a.images[0].w+'" height="'+a.images[0].h+'" src="'+a.images[0].thumb+'" alt="'+esc(a.caption||a.name)+'"><span class="badge">VOL. 0'+a.id[0]+'　/　'+a.id.slice(1)+(a.recent?' · 新增':'')+(a.images.length>1?' · 双图':'')+'</span></div><h3>'+esc(a.name)+'</h3><div class="meta"><span>'+esc(a.keys.slice(0,3).join(' · '))+'</span><div class="swatches">'+a.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div></div></a>'+heart(a)+'</article>').join('')
+ $('#grid').innerHTML=list.map(a=>'<article class="card"><a href="#style-'+a.id+'" data-id="'+a.id+'"><div class="art"><img loading="lazy" width="'+a.images[0].w+'" height="'+a.images[0].h+'" src="'+a.images[0].thumb+'" alt="'+esc(a.description||a.caption||a.name)+'"><span class="badge">VOL. 0'+a.id[0]+'　/　'+a.id.slice(1)+(a.recent?' · 新增':'')+(a.images.length>1?' · 双图':'')+'</span></div><h3>'+esc(a.name)+(a.work?'<span class="work">　'+esc(a.work)+'</span>':'')+'</h3><div class="meta"><span>'+esc(a.keys.slice(0,3).join(' · '))+'</span><div class="swatches">'+a.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div></div></a>'+heart(a)+'</article>').join('')
  $('#empty').hidden=!!list.length
  $('#empty').innerHTML=(onlyFav&&!favorites.size?'点画面右上角的爱心，收藏喜欢的画风。':'没有找到匹配的画风，试试「剪纸」或「水粉」。')+'<button id="reset">浏览全部画风</button>'
  $('#reset').onclick=()=>reset(false)
@@ -82,11 +82,12 @@ function change(step){
 function showDetail(){
  const a=selected,p=a.images[frame]
  const t=$('#toast');if(detail.contains(t)){t.hidden=true;document.body.appendChild(t)}
- detail.innerHTML='<button class="round close" data-close aria-label="关闭详情">'+icon('x')+'</button><div class="article"><div class="visual"><button class="full" aria-label="放大参考图"><img alt="'+esc(a.caption||a.name)+'" src="'+p.src+'" width="'+p.w+'" height="'+p.h+'">'+icon('zoom')+'</button>'+
+ detail.innerHTML='<button class="round close" data-close aria-label="关闭详情">'+icon('x')+'</button><div class="article"><div class="visual"><button class="full" aria-label="放大参考图"><img alt="'+esc(a.description||a.caption||a.name)+'" src="'+p.src+'" width="'+p.w+'" height="'+p.h+'">'+icon('zoom')+'</button>'+
  (a.images.length>1?'<div class="thumbs">'+a.images.map((img,i)=>'<button data-frame="'+i+'" aria-label="切换到参考图 '+(i+1)+'" aria-pressed="'+(frame===i)+'"><img alt="" src="'+img.thumb+'"></button>').join('')+'</div>':'')+
- '<div class="line"><span>'+(a.caption?'《'+esc(a.caption)+'》　':'')+p.w+' × '+p.h+'</span><a download="'+esc(a.name)+'-'+(frame+1)+'.'+p.src.split('.').pop()+'" href="'+p.src+'">下载原图 ↓</a></div><h3>美术拆解</h3><p>'+esc(a.note)+'</p><div class="line">'+a.colors.map(c=>'<button class="paint" title="复制 '+c+'" aria-label="复制色号 '+c+'" data-color="'+c+'"><i style="background:'+c+'"></i>'+c+'</button>').join('')+'</div></div><div class="ink"><div class="small">VOL. 0'+a.id[0]+'　/　'+a.id.slice(1)+'　·　'+a.category+'</div><h2 id="title">'+esc(a.name)+'</h2><div class="credits">'+esc(a.en)+'</div><div class="tabs">'+['通用风格','画面复现'+(a.images.length>1?' '+(frame+1):''),a.negative?'视频动态':'动态建议',...(a.negative?['负面词']:[])].map((s,i)=>'<button data-mode="'+i+'">'+s+'</button>').join('')+'</div><p id="copybody"></p><button id="copy" class="action">'+icon('copy')+'复制提示词</button><div class="line">'+heart(a,true)+'<button id="share">'+icon('share')+'复制链接</button></div><div class="line"><button id="earlier">'+icon('left')+'上一种</button><button id="later">下一种'+icon('right')+'</button></div></div></div>'
+ '<div class="line"><span class="captionText">'+(a.work?'《'+esc(a.work)+'》'+esc(a.shot)+'　':a.caption?'《'+esc(a.caption)+'》　':'')+p.w+' × '+p.h+'</span><a download="'+(a.work?esc(a.work)+'-'+esc(a.shot)+'.webp':esc(a.name)+'-'+(frame+1)+'.'+p.src.split('.').pop())+'" href="'+p.src+'">下载原图 ↓</a></div><h3>美术拆解</h3><p>'+esc(a.note)+'</p>'+(a.work?'<div class="attribution"><strong>AI 重绘说明</strong><a target="_blank" rel="noopener noreferrer" href="'+esc(a.source)+'">'+esc(a.label)+' ↗</a></div><p class="adapt">'+esc(a.adapt)+'</p>':'')+'<div class="line">'+a.colors.map(c=>'<button class="paint" title="复制 '+c+'" aria-label="复制色号 '+c+'" data-color="'+c+'"><i style="background:'+c+'"></i>'+c+'</button>').join('')+'</div></div><div class="ink"><div class="small">VOL. 0'+a.id[0]+'　/　'+a.id.slice(1)+'　·　'+a.category+'</div><h2 id="title">'+esc(a.name)+'</h2><div class="credits">'+esc(a.en)+'</div><div class="tabs">'+['通用风格','画面复现'+(a.images.length>1?' '+(frame+1):''),a.negative?'视频动态':'动态建议',...(a.negative?['负面词']:[])].map((s,i)=>'<button data-mode="'+i+'">'+s+'</button>').join('')+'</div><p id="copybody"></p><button id="copy" class="action">'+icon('copy')+'复制提示词</button><div class="line">'+heart(a,true)+'<button id="share">'+icon('share')+'复制链接</button></div><div class="line"><button id="earlier">'+icon('left')+'上一种</button><button id="later">下一种'+icon('right')+'</button></div></div></div>'
+ if(location.protocol==='file:'){const link=detail.querySelector('a[download]');link.removeAttribute('download');link.target='_blank';link.textContent='打开原图 ↗'}
  $('.full').onclick=()=>{let im=$('#zoom img');im.src=p.src;im.alt=a.name;zoom.showModal()}
- $('#copy').onclick=()=>copy($('#copybody').textContent);if(location.protocol==='file:'){$('#share').innerHTML=icon('copy')+'复制名称';$('#share').onclick=()=>copy(a.name+' · '+a.en,'已复制画风名称')}else $('#share').onclick=()=>copy(location.href,'已复制画风链接')
+ $('#copy').onclick=()=>copy($('#copybody').textContent);if(location.protocol==='file:'){$('#share').innerHTML=icon('copy')+'复制名称';$('#share').onclick=()=>copy((a.work?a.work+' · ':'')+a.name+' · '+a.en,'已复制画风名称')}else $('#share').onclick=()=>copy(location.href,'已复制画风链接')
  $('#earlier').onclick=()=>change(-1);$('#later').onclick=()=>change(1)
  $('#earlier').parentNode.hidden=results().length===1&&results()[0].id===a.id
  selectTab(mode);if(!detail.open)detail.showModal();detail.scrollTop=0
@@ -111,7 +112,7 @@ detail.oncancel=e=>{e.preventDefault();dismiss()}
 for(const el of [detail,intro])el.onclick=e=>{if(e.target===el){const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)el===detail?dismiss():el.close()}}
 zoom.onclick=()=>zoom.close()
 $('#home').onclick=()=>reset(false);$('#saved').onclick=()=>reset(true);$('#about').onclick=()=>intro.showModal()
-$('.intro .action').onclick=e=>{e.preventDefault();reset(false)}
+$('.intro .action').onclick=e=>{e.preventDefault();reset(false);vol.value='3';render()}
 $('#toplink').onclick=e=>{e.preventDefault();window.scrollTo(0,0)}
 $('#random').onclick=()=>{let pool=results();if(!pool.length)pool=sorted;openArt(pool[Math.floor(Math.random()*pool.length)].id)}
 query.oninput=render;vol.onchange=render
@@ -121,4 +122,4 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='/'&&document.activeElement!==query){e.preventDefault();query.focus()}
 })
 window.addEventListener('hashchange',route)
-setCover(0);render();route()
+setCover(0);if(location.hash==='#vol-03'){vol.value='3'}render();route()
