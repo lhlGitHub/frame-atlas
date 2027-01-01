@@ -2,7 +2,7 @@
 
 [打开 AI 视频审美图鉴 ↗](https://lhlGitHub.github.io/frame-atlas/)　·　策划与整理 [Hailey](https://x.com/HaileyAILabs)
 
-[![伍六七 · 阿七月下赠花](images/306r-sm.webp)](https://lhlgithub.github.io/frame-atlas/#style-306)
+[![国漫美学 · 第三弹](images/vol03-guoman.jpg)](https://lhlgithub.github.io/frame-atlas/#vol-03)
 
 三辑共收录 **42 种画风、43 张参考图、143 组提示词与 13 条动态建议**。可以按媒介和辑数筛选，或直接搜索材质、色彩和造型。
 
