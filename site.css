@@ -20,3 +20,14 @@ dialog{margin:auto;padding:0;border:0;background:var(--bg);border-radius:18px;co
 .line .captionText{font-family:inherit}
 @media(max-width:680px){.bar{gap:8px}.controls span{margin-right:1px}.intro h1 br{display:block}.intro p{max-width:100%}.paint{height:46px;font-size:9px}.paint i{height:25px}.visual .adapt{font-size:12px}.tabs{justify-content:space-between;gap:5px}.card .work{font-size:14px}}
 @media(max-width:390px){.bar{padding:40px 9px 10px}.controls span{display:none}.paint{min-width:37px;font-size:8px}.line{gap:4px}.tabs button{font-size:12px}.head{gap:5px}nav{gap:9px}.logo strong{font-size:19px}}
+.artline{display:flex;align-items:center;justify-content:space-between;margin:13px 0 0;color:#77746d}
+.number{font:11px var(--mono);letter-spacing:.02em}
+.card .swatches i{margin:0 0 0 3px;width:13px;height:13px}
+.card h3{margin:6px 0 3px;letter-spacing:.005em}
+.card .round{width:30px;height:30px;right:9px;top:9px;backdrop-filter:none;background:#fffdf4e8}
+.card .art{border-radius:10px}
+.card>a:hover img{transform:scale(1.018)}
+#grid{row-gap:32px}
+#detail .tabs{gap:clamp(9px,1.1vw,20px);justify-content:space-between}
+@media(min-width:891px) and (max-width:1050px){#detail .tabs{gap:7px}#detail .tabs button{font-size:13px}}
+@media(max-width:380px){#detail .tabs{gap:6px}#detail .tabs button{font-size:12px}}
